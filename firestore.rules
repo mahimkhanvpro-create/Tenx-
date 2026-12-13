@@ -1,0 +1,309 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mahimkhanvpro@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isReqStr(data, field, minLen, maxLen) {
+      return (field in data) && data[field] is string && data[field].size() >= minLen && data[field].size() <= maxLen;
+    }
+
+    function isOptStr(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'brand_name', 'theme_preset', 'admin_label', 'ticker_text',
+        'hero_title', 'hero_subtitle', 'search_placeholder',
+        'tab_master_label', 'tab_super_label', 'tab_admin_label',
+        'customer_service_title', 'customer_service_body', 'customer_service_btn_text', 'customer_service_btn_url',
+        'complaint_title', 'complaint_body', 'complaint_btn_text', 'complaint_btn_url',
+        'social_heading', 'social_subheading', 'social_body',
+        'footer_links_heading', 'footer_safety_note',
+        'floating_whatsapp_number', 'floating_whatsapp_message', 'updated_at'
+      ]) && data.keys().hasOnly([
+        'brand_name', 'logo_url', 'hero_banner_url', 'theme_preset', 'admin_label', 'ticker_text',
+        'hero_title', 'hero_subtitle', 'search_placeholder',
+        'tab_master_label', 'tab_super_label', 'tab_admin_label',
+        'customer_service_title', 'customer_service_body', 'customer_service_btn_text', 'customer_service_btn_url',
+        'complaint_title', 'complaint_body', 'complaint_btn_text', 'complaint_btn_url',
+        'social_heading', 'social_subheading', 'social_body',
+        'footer_links_heading', 'footer_safety_note',
+        'floating_whatsapp_number', 'floating_whatsapp_message', 'updated_at'
+      ])
+      && isReqStr(data, 'brand_name', 1, 80)
+      && isOptStr(data, 'logo_url', 250000)
+      && isOptStr(data, 'hero_banner_url', 250000)
+      && data.theme_preset in ['gold', 'amber', 'mint', 'sky', 'rose']
+      && isReqStr(data, 'admin_label', 1, 100)
+      && isReqStr(data, 'ticker_text', 1, 400)
+      && isReqStr(data, 'hero_title', 1, 160)
+      && isReqStr(data, 'hero_subtitle', 1, 500)
+      && isReqStr(data, 'search_placeholder', 1, 80)
+      && isReqStr(data, 'tab_master_label', 1, 60)
+      && isReqStr(data, 'tab_super_label', 1, 60)
+      && isReqStr(data, 'tab_admin_label', 1, 60)
+      && isReqStr(data, 'customer_service_title', 1, 100)
+      && isReqStr(data, 'customer_service_body', 1, 1000)
+      && isReqStr(data, 'customer_service_btn_text', 1, 80)
+      && isReqStr(data, 'customer_service_btn_url', 1, 500)
+      && isReqStr(data, 'complaint_title', 1, 100)
+      && isReqStr(data, 'complaint_body', 1, 1000)
+      && isReqStr(data, 'complaint_btn_text', 1, 80)
+      && isReqStr(data, 'complaint_btn_url', 1, 500)
+      && isReqStr(data, 'social_heading', 1, 300)
+      && isReqStr(data, 'social_subheading', 1, 300)
+      && isReqStr(data, 'social_body', 1, 1000)
+      && isReqStr(data, 'footer_links_heading', 1, 200)
+      && isOptStr(data, 'footer_safety_note', 500)
+      && isOptStr(data, 'floating_whatsapp_number', 40)
+      && isOptStr(data, 'floating_whatsapp_message', 300)
+      && data.updated_at is timestamp
+      && data.updated_at == request.time;
+    }
+
+    function isValidAgent(data) {
+      return data.keys().hasAll([
+        'agent_code', 'name', 'category', 'role_label',
+        'whatsapp_number', 'phone_display', 'is_active', 'sort_order', 'created_at'
+      ]) && data.keys().hasOnly([
+        'agent_code', 'name', 'category', 'role_label', 'avatar_url',
+        'whatsapp_number', 'phone_display', 'complaint_whatsapp',
+        'imo_number', 'telegram_number', 'is_active', 'sort_order', 'created_at'
+      ])
+      && isReqStr(data, 'agent_code', 1, 30)
+      && isReqStr(data, 'name', 1, 100)
+      && data.category in ['master', 'super', 'admin_sub']
+      && isReqStr(data, 'role_label', 1, 60)
+      && isOptStr(data, 'avatar_url', 250000)
+      && isReqStr(data, 'whatsapp_number', 1, 40)
+      && isReqStr(data, 'phone_display', 1, 50)
+      && isOptStr(data, 'complaint_whatsapp', 40)
+      && isOptStr(data, 'imo_number', 40)
+      && isOptStr(data, 'telegram_number', 60)
+      && data.is_active is bool
+      && data.sort_order is number
+      && data.sort_order >= -10000 && data.sort_order <= 100000
+      && data.created_at is timestamp;
+    }
+
+    function isValidBanner(data) {
+      return data.keys().hasAll([
+        'image_url', 'title', 'link_url', 'sort_order', 'is_active', 'created_at'
+      ]) && data.keys().hasOnly([
+        'image_url', 'title', 'link_url', 'sort_order', 'is_active', 'created_at'
+      ])
+      && isReqStr(data, 'image_url', 1, 250000)
+      && isOptStr(data, 'title', 160)
+      && isOptStr(data, 'link_url', 500)
+      && data.sort_order is number
+      && data.sort_order >= -10000 && data.sort_order <= 100000
+      && data.is_active is bool
+      && data.created_at is timestamp;
+    }
+
+    function isValidSiteLink(data) {
+      return data.keys().hasAll([
+        'link_group', 'label', 'url', 'platform', 'sort_order', 'is_active', 'created_at'
+      ]) && data.keys().hasOnly([
+        'link_group', 'label', 'url', 'platform', 'sort_order', 'is_active', 'created_at'
+      ])
+      && data.link_group in ['social', 'website']
+      && isReqStr(data, 'label', 1, 100)
+      && isReqStr(data, 'url', 1, 500)
+      && data.platform in ['facebook', 'youtube', 'telegram', 'whatsapp', 'website']
+      && data.sort_order is number
+      && data.sort_order >= -10000 && data.sort_order <= 100000
+      && data.is_active is bool
+      && data.created_at is timestamp;
+    }
+
+    function isValidQuiz(data) {
+      return data.keys().hasAll([
+        'title', 'prize_text', 'question',
+        'option_a', 'option_b', 'option_c', 'option_d',
+        'correct_option', 'is_active', 'created_at'
+      ]) && data.keys().hasOnly([
+        'title', 'prize_text', 'question',
+        'option_a', 'option_b', 'option_c', 'option_d',
+        'correct_option', 'is_active', 'created_at'
+      ])
+      && isReqStr(data, 'title', 1, 150)
+      && isReqStr(data, 'prize_text', 1, 150)
+      && isReqStr(data, 'question', 1, 400)
+      && isReqStr(data, 'option_a', 1, 150)
+      && isReqStr(data, 'option_b', 1, 150)
+      && isReqStr(data, 'option_c', 1, 150)
+      && isReqStr(data, 'option_d', 1, 150)
+      && data.correct_option in ['a', 'b', 'c', 'd']
+      && data.is_active is bool
+      && data.created_at is timestamp;
+    }
+
+    function isValidQuizEntry(data) {
+      return data.keys().hasAll([
+        'quiz_id', 'participant_name', 'participant_phone',
+        'selected_option', 'is_correct', 'created_at'
+      ]) && data.keys().hasOnly([
+        'quiz_id', 'participant_name', 'participant_phone',
+        'selected_option', 'is_correct', 'created_at'
+      ])
+      && isValidId(data.quiz_id)
+      && isReqStr(data, 'participant_name', 2, 100)
+      && isReqStr(data, 'participant_phone', 6, 40)
+      && data.selected_option in ['a', 'b', 'c', 'd']
+      && data.is_correct is bool
+      && data.created_at is timestamp;
+    }
+
+    function isValidComplaint(data) {
+      return data.keys().hasAll([
+        'reporter_name', 'reporter_phone', 'message', 'status', 'created_at'
+      ]) && data.keys().hasOnly([
+        'reporter_name', 'reporter_phone', 'agent_code', 'message', 'status', 'created_at'
+      ])
+      && isReqStr(data, 'reporter_name', 2, 100)
+      && isReqStr(data, 'reporter_phone', 6, 40)
+      && isOptStr(data, 'agent_code', 30)
+      && isReqStr(data, 'message', 5, 2000)
+      && data.status in ['pending', 'resolved']
+      && data.created_at is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'added_at'])
+      && data.keys().hasOnly(['email', 'added_at'])
+      && isReqStr(data, 'email', 3, 150)
+      && data.added_at is timestamp
+      && data.added_at == request.time;
+    }
+
+    // --- Collection Match Blocks ---
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(settingId) && settingId == 'main' && isValidSiteSettings(incoming());
+      allow delete: if false;
+    }
+
+    match /agents/{agentId} {
+      allow get: if isValidId(agentId) && (existing().is_active == true || isAdmin());
+      allow list: if existing().is_active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(agentId) && isValidAgent(incoming()) && incoming().created_at == request.time;
+      allow update: if isAdmin() && isValidId(agentId) && isValidAgent(incoming())
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'agent_code', 'name', 'category', 'role_label', 'avatar_url',
+          'whatsapp_number', 'phone_display', 'complaint_whatsapp',
+          'imo_number', 'telegram_number', 'is_active', 'sort_order'
+        ]);
+      allow delete: if isAdmin() && isValidId(agentId);
+    }
+
+    match /banners/{bannerId} {
+      allow get: if isValidId(bannerId) && (existing().is_active == true || isAdmin());
+      allow list: if existing().is_active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(bannerId) && isValidBanner(incoming()) && incoming().created_at == request.time;
+      allow update: if isAdmin() && isValidId(bannerId) && isValidBanner(incoming())
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'image_url', 'title', 'link_url', 'sort_order', 'is_active'
+        ]);
+      allow delete: if isAdmin() && isValidId(bannerId);
+    }
+
+    match /links/{linkId} {
+      allow get: if isValidId(linkId) && (existing().is_active == true || isAdmin());
+      allow list: if existing().is_active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(linkId) && isValidSiteLink(incoming()) && incoming().created_at == request.time;
+      allow update: if isAdmin() && isValidId(linkId) && isValidSiteLink(incoming())
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'link_group', 'label', 'url', 'platform', 'sort_order', 'is_active'
+        ]);
+      allow delete: if isAdmin() && isValidId(linkId);
+    }
+
+    match /quizzes/{quizId} {
+      allow get: if isValidId(quizId) && (existing().is_active == true || isAdmin());
+      allow list: if existing().is_active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(quizId) && isValidQuiz(incoming()) && incoming().created_at == request.time;
+      allow update: if isAdmin() && isValidId(quizId) && isValidQuiz(incoming())
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'prize_text', 'question',
+          'option_a', 'option_b', 'option_c', 'option_d',
+          'correct_option', 'is_active'
+        ]);
+      allow delete: if isAdmin() && isValidId(quizId);
+    }
+
+    match /quizEntries/{entryId} {
+      allow get: if isAdmin() && isValidId(entryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(entryId)
+        && isValidQuizEntry(incoming())
+        && incoming().created_at == request.time
+        && exists(/databases/$(database)/documents/quizzes/$(incoming().quiz_id));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(entryId);
+    }
+
+    match /complaints/{complaintId} {
+      allow get: if isAdmin() && isValidId(complaintId);
+      allow list: if isAdmin();
+      allow create: if isValidId(complaintId)
+        && isValidComplaint(incoming())
+        && incoming().status == 'pending'
+        && incoming().created_at == request.time;
+      allow update: if isAdmin() && isValidId(complaintId)
+        && isValidComplaint(incoming())
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(complaintId);
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isAdmin() && isValidId(adminUid);
+      allow list: if isAdmin();
+      allow create, update: if isPrimaryAdmin() && isValidId(adminUid) && isValidAdminUser(incoming());
+      allow delete: if isPrimaryAdmin() && isValidId(adminUid);
+    }
+  }
+}

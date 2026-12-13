@@ -1,0 +1,6 @@
+{
+  "name": "Tenx - 9x এজেন্ট লিস্ট",
+  "description": "Tenx - 9x যাচাইকৃত মাস্টার এজেন্ট, সুপার এজেন্ট ও এডমিন তালিকা এবং পূর্ণাঙ্গ এডমিন প্যানেল।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

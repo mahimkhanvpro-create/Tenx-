@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site configuration, branding, theme, copy, and contact endpoints.",
+      "type": "object",
+      "properties": {
+        "brand_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "logo_url": { "type": "string", "maxLength": 250000 },
+        "hero_banner_url": { "type": "string", "maxLength": 250000 },
+        "theme_preset": { "type": "string", "enum": ["gold", "amber", "mint", "sky", "rose"] },
+        "admin_label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ticker_text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "hero_title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "hero_subtitle": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "search_placeholder": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tab_master_label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tab_super_label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tab_admin_label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "customer_service_title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customer_service_body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "customer_service_btn_text": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "customer_service_btn_url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "complaint_title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "complaint_body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "complaint_btn_text": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "complaint_btn_url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "social_heading": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "social_subheading": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "social_body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "footer_links_heading": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "footer_safety_note": { "type": "string", "maxLength": 500 },
+        "floating_whatsapp_number": { "type": "string", "maxLength": 40 },
+        "floating_whatsapp_message": { "type": "string", "maxLength": 300 },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brand_name",
+        "theme_preset",
+        "admin_label",
+        "ticker_text",
+        "hero_title",
+        "hero_subtitle",
+        "search_placeholder",
+        "tab_master_label",
+        "tab_super_label",
+        "tab_admin_label",
+        "customer_service_title",
+        "customer_service_body",
+        "customer_service_btn_text",
+        "customer_service_btn_url",
+        "complaint_title",
+        "complaint_body",
+        "complaint_btn_text",
+        "complaint_btn_url",
+        "social_heading",
+        "social_subheading",
+        "social_body",
+        "footer_links_heading"
+      ]
+    },
+    "Agent": {
+      "title": "Agent",
+      "description": "Verified master, super, or admin agent entry.",
+      "type": "object",
+      "properties": {
+        "agent_code": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["master", "super", "admin_sub"] },
+        "role_label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatar_url": { "type": "string", "maxLength": 250000 },
+        "whatsapp_number": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "phone_display": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "complaint_whatsapp": { "type": "string", "maxLength": 40 },
+        "imo_number": { "type": "string", "maxLength": 40 },
+        "telegram_number": { "type": "string", "maxLength": 60 },
+        "is_active": { "type": "boolean" },
+        "sort_order": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "agent_code",
+        "name",
+        "category",
+        "role_label",
+        "whatsapp_number",
+        "phone_display",
+        "is_active",
+        "sort_order"
+      ]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Homepage carousel banner slide.",
+      "type": "object",
+      "properties": {
+        "image_url": { "type": "string", "minLength": 1, "maxLength": 250000 },
+        "title": { "type": "string", "maxLength": 160 },
+        "link_url": { "type": "string", "maxLength": 500 },
+        "sort_order": { "type": "number" },
+        "is_active": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["image_url", "title", "link_url", "sort_order", "is_active"]
+    },
+    "SiteLink": {
+      "title": "SiteLink",
+      "description": "Social media or footer website link button.",
+      "type": "object",
+      "properties": {
+        "link_group": { "type": "string", "enum": ["social", "website"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "platform": { "type": "string", "enum": ["facebook", "youtube", "telegram", "whatsapp", "website"] },
+        "sort_order": { "type": "number" },
+        "is_active": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["link_group", "label", "url", "platform", "sort_order", "is_active"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Free quiz question managed by admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "prize_text": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "question": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "option_a": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "option_b": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "option_c": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "option_d": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "correct_option": { "type": "string", "enum": ["a", "b", "c", "d"] },
+        "is_active": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "prize_text",
+        "question",
+        "option_a",
+        "option_b",
+        "option_c",
+        "option_d",
+        "correct_option",
+        "is_active"
+      ]
+    },
+    "QuizEntry": {
+      "title": "QuizEntry",
+      "description": "Visitor submission for a free quiz.",
+      "type": "object",
+      "properties": {
+        "quiz_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participant_name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "participant_phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "selected_option": { "type": "string", "enum": ["a", "b", "c", "d"] },
+        "is_correct": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "quiz_id",
+        "participant_name",
+        "participant_phone",
+        "selected_option",
+        "is_correct",
+        "created_at"
+      ]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Visitor complaint submitted against an agent or transaction.",
+      "type": "object",
+      "properties": {
+        "reporter_name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "reporter_phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "agent_code": { "type": "string", "maxLength": 30 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "resolved"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporter_name", "reporter_phone", "message", "status", "created_at"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator user record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 150 },
+        "added_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "added_at"]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Singleton site settings document at /siteSettings/main"
+    },
+    "/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/Agent" },
+      "description": "Verified agent directory records"
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Homepage carousel banners"
+    },
+    "/links/{linkId}": {
+      "schema": { "$ref": "#/entities/SiteLink" },
+      "description": "Social media and website footer links"
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Free quiz questions"
+    },
+    "/quizEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/QuizEntry" },
+      "description": "Participant quiz submissions (PII protected)"
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "User complaints (PII protected)"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Additional admin user UIDs"
+    }
+  }
+}

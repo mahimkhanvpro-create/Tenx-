@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hind Siliguri", "Outfit", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Hind Siliguri", system-ui, sans-serif;
+  --font-brand: "Kanit", "Outfit", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold-border: var(--gold-border);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-brand-alert: var(--brand-alert);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-dark-foreground: var(--surface-dark-foreground);
+  --color-whatsapp: var(--whatsapp);
+  --color-facebook: var(--facebook);
+  --color-youtube: var(--youtube);
+  --color-telegram: var(--telegram);
+  --color-imo: var(--imo);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(98.9% 0.015 95);
+  --foreground: oklch(15% 0.014 85);
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(15% 0.014 85);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(15% 0.014 85);
+  --primary: oklch(87.5% 0.18 92);
+  --primary-foreground: oklch(14% 0.014 85);
+  --secondary: oklch(94.5% 0.048 92);
+  --secondary-foreground: oklch(20% 0.02 85);
+  --muted: oklch(94% 0.038 92);
+  --muted-foreground: oklch(38% 0.02 85);
+  --accent: oklch(92% 0.07 90);
+  --accent-foreground: oklch(15% 0.014 85);
+  --destructive: oklch(57.7% 0.245 27.325);
+  --destructive-foreground: oklch(98.4% 0.003 247.858);
+  --border: oklch(87.5% 0.045 90);
+  --input: oklch(87.5% 0.045 90);
+  --ring: oklch(75% 0.16 86);
+
+  --gold: oklch(87.5% 0.18 92);
+  --gold-deep: oklch(82.5% 0.17 88);
+  --gold-border: oklch(74.5% 0.145 84);
+  --cream: oklch(98.9% 0.015 95);
+  --ink: oklch(13% 0.01 85);
+  --brand-alert: oklch(56% 0.185 33);
+  --surface-dark: oklch(14% 0.008 85);
+  --surface-dark-foreground: oklch(98% 0.006 95);
+  --whatsapp: oklch(71.5% 0.195 147);
+  --facebook: oklch(57% 0.215 256);
+  --youtube: oklch(58.5% 0.235 28);
+  --telegram: oklch(62% 0.155 230);
+  --imo: oklch(52% 0.2 268);
+
+  --hero-gradient: radial-gradient(
+      110% 85% at 50% 0%,
+      color-mix(in oklab, var(--cream) 36%, transparent) 0%,
+      transparent 65%
+    ),
+    linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+  --shadow-card-soft: 0 12px 30px -14px color-mix(in oklab, var(--ink) 22%, transparent),
+    0 2px 8px -2px color-mix(in oklab, var(--ink) 8%, transparent);
+  --shadow-card-dark: 0 16px 34px -14px color-mix(in oklab, var(--ink) 45%, transparent);
+}
+
+[data-site-theme="amber"] {
+  --gold: oklch(80.5% 0.168 68);
+  --gold-deep: oklch(74.2% 0.162 62);
+  --gold-border: oklch(71% 0.145 62);
+  --cream: oklch(97.6% 0.025 76);
+  --primary: var(--gold);
+  --background: var(--cream);
+}
+
+[data-site-theme="mint"] {
+  --gold: oklch(83.5% 0.132 152);
+  --gold-deep: oklch(76.8% 0.132 152);
+  --gold-border: oklch(72% 0.118 152);
+  --cream: oklch(97.6% 0.02 155);
+  --primary: var(--gold);
+  --background: var(--cream);
+}
+
+[data-site-theme="sky"] {
+  --gold: oklch(83.8% 0.112 232);
+  --gold-deep: oklch(77.2% 0.122 232);
+  --gold-border: oklch(72% 0.108 232);
+  --cream: oklch(97.6% 0.018 232);
+  --primary: var(--gold);
+  --background: var(--cream);
+}
+
+[data-site-theme="rose"] {
+  --gold: oklch(83.8% 0.112 16);
+  --gold-deep: oklch(77.2% 0.12 16);
+  --gold-border: oklch(72% 0.108 16);
+  --cream: oklch(97.8% 0.018 18);
+  --primary: var(--gold);
+  --background: var(--cream);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+body {
+  background-color: var(--cream);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero-gold-surface {
+  background-image: var(--hero-gradient);
+}
+
+.brand-wordmark {
+  text-shadow:
+    0 1px 0 color-mix(in oklab, var(--cream) 70%, transparent),
+    0 3px 6px color-mix(in oklab, var(--ink) 22%, transparent);
+}
+
+.card-soft-shadow {
+  box-shadow: var(--shadow-card-soft);
+}
+
+.card-dark-shadow {
+  box-shadow: var(--shadow-card-dark);
+}
+
+.ticker-track {
+  width: max-content;
+  animation: 26s linear infinite ticker-scroll;
+  display: flex;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+.whatsapp-fab {
+  animation: 2.4s ease-in-out infinite whatsapp-pulse;
+}
+
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes whatsapp-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in oklab, var(--whatsapp) 45%, transparent),
+      0 8px 22px -4px color-mix(in oklab, var(--whatsapp) 55%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 11px color-mix(in oklab, var(--whatsapp) 0%, transparent),
+      0 10px 26px -4px color-mix(in oklab, var(--whatsapp) 65%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ticker-track,
+  .whatsapp-fab {
+    animation: none;
+  }
+}
